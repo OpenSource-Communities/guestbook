@@ -8,7 +8,21 @@ Instead of editing the main README.md file (which causes merge conflicts), you'l
 
 ### Step-by-Step Instructions
 
-1. **Fork and clone the repository**
+1. **Create an issue first**
+   - Go to the [guestbook repository](https://github.com/OpenSource-Communities/guestbook)
+   - Click the "Issues" tab
+   - Click "New issue" and select "Add contributor"
+   - Fill in the form with your information
+   - Click "Submit new issue"
+   - **Note your issue number** (e.g., #123) - you'll need this for your PR!
+
+   :::tip
+   
+   Creating an issue first is a best practice in open source. It helps maintainers track contributions and allows for discussion before work begins.
+   
+   :::
+
+2. **Fork and clone the repository**
    - Fork this repository to your GitHub account
    - Clone your fork locally:
    ```bash
@@ -16,13 +30,13 @@ Instead of editing the main README.md file (which causes merge conflicts), you'l
    cd guestbook
    ```
 
-2. **Install dependencies**
+3. **Install dependencies**
    Run the following command in your terminal:
    ```bash
    npm install
    ```
 
-3. **Create your contributor file**
+4. **Create your contributor file**
    - In this `contributors/` directory, create a new file named `your-github-username.json`
    - Replace `your-github-username` with your actual GitHub username (lowercase)
 
@@ -114,20 +128,29 @@ Instead of editing the main README.md file (which causes merge conflicts), you'l
    After creating your contributor file:
    ```bash
    git add contributors/your-github-username.json
-   git commit -m "Add [Your Name] as a contributor"
+   git commit -m "feat: Add [Your Name] as a contributor"
    git push origin your-branch-name
    ```
 
 9. **Submit your pull request**
    - Your PR should only add ONE file: your `contributors/your-username.json` file
-   - Title your PR: "Add [Your Name] as a contributor"
+   - Title your PR: "feat: Add [Your Name] as a contributor"
+   - **Important:** In your PR description, include `Closes #123` (replace 123 with your issue number from Step 1)
+   - This will automatically link your PR to the issue and close it when merged!
    - No need to edit any other files!
+
+   :::info
+   
+   Using "Closes #issue-number" is a best practice in open source. It automatically links your PR to the issue and closes the issue when the PR is merged.
+   
+   :::
 
 10. **Automatic processing**
    Once your PR is merged, a GitHub Action will automatically:
    - Add you to the all-contributors system
    - Update the main README.md with your information
    - You'll appear in the contributors table!
+   - Your issue will be automatically closed!
 
 11. **Verify it worked**
    Want to confirm your contribution was successful? See: [testing-your-contribution.md](testing-your-contribution.md)
