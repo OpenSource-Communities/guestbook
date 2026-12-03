@@ -5399,6 +5399,18 @@
         "code",
         "tutorial"
       ]
+    },
+    {
+      "login": "harkred",
+      "name": "Harkeerat Singh",
+      "avatar_url": "https://avatars.githubusercontent.com/u/63100973?v=4",
+      "profile": "https://harkred.github.io/Portfolio-Page/",
+      "contributions": [
+        "code",
+        "doc",
+        "research",
+        "tool"
+      ]
     }
   ],
   "contributorsPerLine": 7,
