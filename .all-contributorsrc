@@ -5410,6 +5410,24 @@
         "doc",
         "research",
         "tool"
+      "login": "KevinCaelon",
+      "name": "Farhan Ahmad",
+      "avatar_url": "https://avatars.githubusercontent.com/u/192869498?v=4",
+      "profile": "https://github.com/KevinCaelon",
+      "contributions": [
+        "question",
+        "bug",
+        "code",
+        "tutorial"
+      ]
+    },
+    {
+      "login": "CANDRA2006",
+      "name": "Candra",
+      "avatar_url": "https://avatars.githubusercontent.com/u/185038257?v=4",
+      "profile": "https://github.com/CANDRA2006",
+      "contributions": [
+        "code"
       ]
     }
   ],
