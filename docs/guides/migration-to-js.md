@@ -19,7 +19,7 @@ All contributor scripts have been migrated from Python to JavaScript for better 
 The npm scripts remain the same:
 - `npm run contributors:preview username` - Preview your contribution
 - `npm run contributors:validate` - Validate all contributor files
-- `npm run contributors:test username` - Full test with README generation
+- `npm run contributors:sync` - Sync contributor files into `.all-contributorsrc` (used by the GitHub Action)
 
 ## Benefits
 
@@ -38,4 +38,4 @@ If you need to modify the scripts:
 
 ## Backward Compatibility
 
-The old Python scripts are still in the repository but are no longer used by the npm commands. They may be removed in a future cleanup.
+The old Python and shell scripts have been removed. Everything lives in `scripts/*.js` and runs with Node.js alone.

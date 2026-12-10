@@ -16,7 +16,7 @@ This directory contains individual JSON files for each contributor to the guestb
 
 ## 📁 What's in This Directory
 
-- **`username.json`** - Individual contributor files (310 total)
+- **`username.json`** - One file per contributor
 - **`example-contributor.json`** - Template showing the correct format
 - **`.gitkeep`** - Ensures this directory is tracked in git
 
@@ -32,7 +32,7 @@ This directory contains individual JSON files for each contributor to the guestb
      "contributions": ["code", "doc", "ideas"]
    }
    ```
-3. Test locally: `npm run contributors:preview your-github-username`
+3. Run `npm install`, then preview it: `npm run contributors:preview your-github-username`
 4. Submit your PR!
 
 **That's it!** The README will be automatically updated after your PR is merged.

@@ -1,164 +1,141 @@
-# Contributors Directory
+# Contributor Guide: Adding Yourself to the Guestbook
 
-Welcome to the guestbook contributors directory! 🎉
+Welcome! 🎉 This guide walks you through adding yourself to the guestbook.
 
-## How to Add Yourself as a Contributor
+Instead of editing the main `README.md` (which caused merge conflicts), you add **one small JSON file** with your details. A GitHub Action updates the README for you after your pull request is merged.
 
-Instead of editing the main README.md file (which causes merge conflicts), you'll add yourself by creating your own contributor file.
+## Step-by-Step Instructions
 
-### Step-by-Step Instructions
+### 1. Create an issue first
 
-1. **Create an issue first**
-   - Go to the [guestbook repository](https://github.com/OpenSource-Communities/guestbook)
-   - Click the "Issues" tab
-   - Click "New issue" and select "Add contributor"
-   - Fill in the form with your information
-   - Click "Submit new issue"
-   - **Note your issue number** (e.g., #123) - you'll need this for your PR!
+- Go to the [guestbook issues page](https://github.com/OpenSource-Communities/guestbook/issues)
+- Click **New issue** and choose **➕ Add contributors**
+- Fill in the form and click **Submit new issue**
+- **Note your issue number** (for example `#123`). You'll need it for your pull request.
 
-   :::tip
-   
-   Creating an issue first is a best practice in open source. It helps maintainers track contributions and allows for discussion before work begins.
-   
-   :::
+> **Tip:** Opening an issue before you start is a best practice in open source. It lets maintainers track contributions and discuss them before work begins.
 
-2. **Fork and clone the repository**
-   - Fork this repository to your GitHub account
-   - Clone your fork locally:
-   ```bash
-   git clone https://github.com/YOUR-USERNAME/guestbook.git
-   cd guestbook
-   ```
+### 2. Fork and clone the repository
 
-3. **Install dependencies**
-   Run the following command in your terminal:
-   ```bash
-   npm install
-   ```
+- Fork this repository to your GitHub account
+- Clone your fork and move into it:
 
-4. **Create your contributor file**
-   - In this `contributors/` directory, create a new file named `your-github-username.json`
-   - Replace `your-github-username` with your actual GitHub username (lowercase)
+  ```bash
+  git clone https://github.com/YOUR-USERNAME/guestbook.git
+  cd guestbook
+  ```
 
-4. **Add your information**
-   Copy this template and fill in your details:
+### 3. Install dependencies
 
-   ```json
-   {
-     "name": "Your Full Name",
-     "github": "your-github-username",
-     "profile": "https://your-website.com",
-     "contributions": ["code", "doc", "ideas"]
-   }
-   ```
+You need [Node.js](https://nodejs.org/) (LTS version). Then run:
 
-   **Profile field:** This should be your personal website URL. If you don't have a personal website, use your GitHub profile URL: `https://github.com/your-username`
+```bash
+npm install
+```
 
-5. **Available contribution types**
-   You can include any of these contribution types in your `contributions` array:
-   - `"code"` - Code contributions
-   - `"doc"` - Documentation
-   - `"ideas"` - Ideas and planning
-   - `"bug"` - Bug reports
-   - `"tutorial"` - Tutorials
-   - `"design"` - Design
-   - `"review"` - Code reviews
-   - `"test"` - Testing
-   - `"blog"` - Blog posts
-   - `"translation"` - Translations
-   - `"question"` - Answering questions
-   - `"maintenance"` - Maintenance
-   - `"infra"` - Infrastructure
-   - `"research"` - Research
-   - `"talk"` - Talks/presentations
-   - `"video"` - Videos
-   - `"audio"` - Audio/podcasts
-   - `"content"` - Content creation
-   - `"data"` - Data contributions
-   - `"example"` - Examples
-   - `"tool"` - Tools
-   - `"plugin"` - Plugin/utility libraries
-   - `"platform"` - Packaging/porting
-   - `"security"` - Security
-   - `"business"` - Business development
-   - `"financial"` - Financial support
-   - `"fundingFinding"` - Funding finding
-   - `"eventOrganizing"` - Event organizing
-   - `"projectManagement"` - Project management
-   - `"promotion"` - Promotion
-   - `"mentoring"` - Mentoring
-   - `"userTesting"` - User testing
-   - `"a11y"` - Accessibility
+### 4. Create a branch
 
-6. **Example file**
-   If your GitHub username is `johndoe`, create `contributors/johndoe.json`:
+```bash
+git checkout -b add-YOUR-USERNAME
+```
 
-   ```json
-   {
-     "name": "John Doe",
-     "github": "johndoe", 
-     "profile": "https://johndoe.dev",
-     "contributions": ["code", "doc", "tutorial"]
-   }
-   ```
+### 5. Create your contributor file
 
-7. **Test locally (recommended)**
-   It's recommended to preview how your contribution will look before submitting:
-   
-   ```bash
-   # Preview how your profile will appear (safe, no file changes)
-   npm run contributors:preview your-github-username
-   ```
-   
-   This will:
-   - Validate your JSON file
-   - Show you how your profile will appear
-   - Display next steps for creating your PR
-   
-   **For advanced testing:**
-   ```bash
-   # Validate all JSON files
-   npm run contributors:validate
-   
-   # Full test with temporary README generation
-   npm run contributors:test your-github-username
-   ```
+In the `contributors/` directory, create a file named `YOUR-USERNAME.json`, where `YOUR-USERNAME` is your GitHub username **spelled exactly as it appears on GitHub**, including capital letters. For example, the user `BekahHW` creates `contributors/BekahHW.json`.
 
-8. **Commit and push your changes**
-   After creating your contributor file:
-   ```bash
-   git add contributors/your-github-username.json
-   git commit -m "feat: Add [Your Name] as a contributor"
-   git push origin your-branch-name
-   ```
+Copy this template into the file and fill in your details:
 
-9. **Submit your pull request**
-   - Your PR should only add ONE file: your `contributors/your-username.json` file
-   - Title your PR: "feat: Add [Your Name] as a contributor"
-   - **Important:** In your PR description, include `Closes #123` (replace 123 with your issue number from Step 1)
-   - This will automatically link your PR to the issue and close it when merged!
-   - No need to edit any other files!
+```json
+{
+  "name": "Your Full Name",
+  "github": "YOUR-USERNAME",
+  "profile": "https://github.com/YOUR-USERNAME",
+  "contributions": ["code", "doc"]
+}
+```
 
-   :::info
-   
-   Using "Closes #issue-number" is a best practice in open source. It automatically links your PR to the issue and closes the issue when the PR is merged.
-   
-   :::
+All four fields are required:
 
-10. **Automatic processing**
-   Once your PR is merged, a GitHub Action will automatically:
-   - Add you to the all-contributors system
-   - Update the main README.md with your information
-   - You'll appear in the contributors table!
-   - Your issue will be automatically closed!
+| Field | What to put there |
+| --- | --- |
+| `name` | The name you want shown in the guestbook |
+| `github` | Your GitHub username. It must match the filename exactly. |
+| `profile` | A full URL (starting with `https://`). Use your personal website if you have one, otherwise your GitHub profile: `https://github.com/YOUR-USERNAME` |
+| `contributions` | One or more contribution types from the list below |
 
-11. **Verify it worked**
-   Want to confirm your contribution was successful? See: [testing-your-contribution.md](testing-your-contribution.md)
+### 6. Choose your contribution types
 
+Pick any of these for the `contributions` array. Most guestbook contributors use `"code"` and `"doc"`.
+
+| Type | Meaning | | Type | Meaning |
+| --- | --- | --- | --- | --- |
+| `a11y` | Accessibility | | `mentoring` | Mentoring |
+| `audio` | Audio / podcasts | | `platform` | Packaging / porting |
+| `blog` | Blog posts | | `plugin` | Plugins / utility libraries |
+| `bug` | Bug reports | | `projectManagement` | Project management |
+| `business` | Business development | | `promotion` | Promotion |
+| `code` | Code | | `question` | Answering questions |
+| `content` | Content creation | | `research` | Research |
+| `data` | Data | | `review` | Code reviews |
+| `design` | Design | | `security` | Security |
+| `doc` | Documentation | | `talk` | Talks / presentations |
+| `eventOrganizing` | Event organizing | | `test` | Testing |
+| `example` | Examples | | `tool` | Tools |
+| `financial` | Financial support | | `translation` | Translations |
+| `fundingFinding` | Finding funding | | `tutorial` | Tutorials |
+| `ideas` | Ideas and planning | | `userTesting` | User testing |
+| `infra` | Infrastructure | | `video` | Videos |
+| `maintenance` | Maintenance | | | |
+
+**Example:** if your GitHub username is `johndoe`, create `contributors/johndoe.json`:
+
+```json
+{
+  "name": "John Doe",
+  "github": "johndoe",
+  "profile": "https://johndoe.dev",
+  "contributions": ["code", "doc", "tutorial"]
+}
+```
+
+### 7. Preview your contribution
+
+Run this to check your file and see how your profile will look. It doesn't change any files.
+
+```bash
+npm run contributors:preview YOUR-USERNAME
+```
+
+If it reports an error, fix your JSON file and run it again. When it passes, it prints the exact git commands for the next step.
+
+### 8. Commit and push your file
+
+```bash
+git add contributors/YOUR-USERNAME.json
+git commit -m "feat: Add Your Name as a contributor"
+git push origin add-YOUR-USERNAME
+```
+
+### 9. Open your pull request
+
+- Go to your fork on GitHub and click **Compare & pull request**
+- Title your PR exactly like this: `feat: Add Your Name as a contributor`
+- In the description, tick **Adding myself as a new contributor** and add `Closes #123` (replace `123` with your issue number from Step 1)
+- Your PR should contain **only one file**: your `contributors/YOUR-USERNAME.json`. Don't edit `README.md` or anything else.
+
+> **Why `Closes #123`?** It links your PR to your issue and closes the issue automatically when the PR is merged. This is a common open source convention.
+
+### 10. Wait for the checks and the review
+
+Within a minute or two, a check called **Validate Contributor** runs on your PR. If it fails, open its details to see what to fix, then push a new commit to the same branch. A maintainer will review and merge your PR.
+
+### 11. After your PR is merged
+
+A GitHub Action named **Update Contributors** adds you to the contributors table in the README and posts a congratulations comment on your PR. This usually takes a few minutes. See [Testing Your Contribution](testing-your-contribution.md) to confirm it worked.
 
 ## Need Help?
 
 - Check the [Troubleshooting Guide](../TROUBLESHOOTING.md)
-- Look at existing contributor files for examples
-- Ask questions in [GitHub Discussions](../../discussions)
-- Review the [Contributing Guidelines](../../CONTRIBUTING.md)
+- Look at existing files in [`contributors/`](../../contributors) for examples
+- Ask in [GitHub Discussions](https://github.com/OpenSource-Communities/guestbook/discussions)
+- Read the [Contributing Guidelines](../../CONTRIBUTING.md)

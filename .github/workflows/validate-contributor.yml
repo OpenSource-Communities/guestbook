@@ -1,9 +1,19 @@
 name: Validate Contributor
 
+# Checks contributor PRs: one new contributors/<username>.json per PR, valid
+# content, and no stray edits to generated files.
+#
+# This runs on `pull_request`, so for PRs from forks the token is read-only and
+# it cannot post comments. Results go to the job log and the step summary; the
+# "Intro Course Contributor" workflow handles the welcome comment.
+
 on:
   pull_request:
     paths:
-      - 'contributors/*.json'
+      - 'contributors/**'
+
+permissions:
+  contents: read
 
 jobs:
   validate:
@@ -11,64 +21,95 @@ jobs:
     steps:
       - name: Checkout PR
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
+          cache: npm
 
-      - name: Get changed files
-        id: changed-files
-        uses: tj-actions/changed-files@v39
-        with:
-          files: |
-            contributors/*.json
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Find changed files
+        id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --name-only --diff-filter=AMR "$BASE_SHA" "$HEAD_SHA" > all_changed.txt
+          grep -E '^contributors/[^/]+\.json$' all_changed.txt > contributor_files.txt || true
+          grep -vE '^contributors/[^/]+\.json$' all_changed.txt > other_files.txt || true
+
+          echo "Changed contributor files:"; cat contributor_files.txt
+          echo "Other changed files:"; cat other_files.txt
+
+          {
+            echo "contributor_files<<EOF_LIST"
+            cat contributor_files.txt
+            echo "EOF_LIST"
+            echo "contributor_count=$(wc -l < contributor_files.txt | tr -d ' ')"
+            echo "other_count=$(wc -l < other_files.txt | tr -d ' ')"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check PR shape (one contributor file, nothing else)
+        if: steps.changed.outputs.contributor_count != '0'
+        env:
+          CONTRIBUTOR_COUNT: ${{ steps.changed.outputs.contributor_count }}
+          OTHER_COUNT: ${{ steps.changed.outputs.other_count }}
+          AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+        run: |
+          case "$AUTHOR_ASSOCIATION" in
+            OWNER|MEMBER|COLLABORATOR) maintainer=true ;;
+            *) maintainer=false ;;
+          esac
+
+          fail=false
+          if [ "$CONTRIBUTOR_COUNT" -gt 1 ] && [ "$maintainer" = false ]; then
+            echo "::error::Please add only ONE contributor file per pull request (found $CONTRIBUTOR_COUNT)."
+            fail=true
+          fi
+          if [ "$OTHER_COUNT" -gt 0 ] && [ "$maintainer" = false ]; then
+            echo "::error::A contributor PR should only add contributors/<your-username>.json. Please remove changes to:"
+            sed 's/^/::error::  - /' other_files.txt
+            echo "::error::In particular, do NOT edit README.md or .all-contributorsrc; they are regenerated automatically after merge."
+            fail=true
+          fi
+          if [ "$fail" = true ]; then
+            echo "See docs/guides/contributor-guide.md for the expected steps."
+            exit 1
+          fi
+          echo "✅ PR shape looks good."
 
       - name: Validate contributor files
-        if: steps.changed-files.outputs.any_changed == 'true'
+        if: steps.changed.outputs.contributor_count != '0'
+        env:
+          CONTRIBUTOR_FILES: ${{ steps.changed.outputs.contributor_files }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
-          echo "🔍 Validating contributor files..."
-          
-          # Install dependencies
-          npm install
-          
-          # Run validation
-          node scripts/validate-contributor.js
-          
-          # Check specific changed files
-          for file in ${{ steps.changed-files.outputs.all_changed_files }}; do
-            echo "Checking $file"
-            
-            if [[ "$file" == contributors/*.json ]]; then
-              filename=$(basename "$file")
-              username="${filename%.json}"
-              
-              # Run preview for the specific file
-              echo "Preview for $username:"
-              node scripts/preview-contribution.js "$username"
+          # shellcheck disable=SC2086
+          node scripts/validate-contributor.js $CONTRIBUTOR_FILES | tee validation.log
+          status=${PIPESTATUS[0]}
+
+          for file in $CONTRIBUTOR_FILES; do
+            login=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).github||"")' "$file" 2>/dev/null || true)
+            if [ -n "$login" ] && [ "$(echo "$login" | tr '[:upper:]' '[:lower:]')" != "$(echo "$PR_AUTHOR" | tr '[:upper:]' '[:lower:]')" ]; then
+              echo "::warning file=$file::This file is for @$login but the PR was opened by @$PR_AUTHOR. Please add yourself, not someone else."
             fi
           done
 
-      - name: Comment on PR
-        if: failure()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: '❌ Your contributor file has validation errors. Please check the [action logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) for details.\n\nCommon issues:\n- Username in filename must match the `github` field in JSON\n- All required fields must be present: `name`, `github`, `contributions`\n- Use valid contribution types\n\nNeed help? Check the [contributor guide](docs/guides/contributor-guide.md).'
-            })
+          {
+            echo "### Contributor file validation"
+            echo
+            echo '```'
+            cat validation.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Success comment
-        if: success() && steps.changed-files.outputs.any_changed == 'true'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: '✅ Your contributor file is valid! Once this PR is merged, you\'ll automatically appear in the contributors section.\n\nThank you for your contribution! 🎉'
-            })
+          exit "$status"
+
+      - name: Nothing to validate
+        if: steps.changed.outputs.contributor_count == '0'
+        run: echo "No contributor JSON files were added or changed in this PR."

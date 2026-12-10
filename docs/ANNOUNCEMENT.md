@@ -26,13 +26,14 @@
 {
   "name": "Your Full Name",
   "github": "your-github-username", 
-  "profile": "https://your-website.com",
+  "profile": "https://github.com/your-github-username",
   "contributions": ["code", "doc", "ideas"]
 }
 ```
 
-4. **Test locally (optional):**
+4. **Preview and validate it:**
    ```bash
+   npm install
    npm run contributors:preview your-github-username
    ```
 
@@ -60,9 +61,9 @@ If you're following the **Intro to Open Source course**:
 
 - 📖 **Detailed instructions**: [`docs/guides/contributor-guide.md`](guides/contributor-guide.md)
 - 🧪 **Testing guide**: [`docs/guides/testing-your-contribution.md`](guides/testing-your-contribution.md)
-- 🎓 **Course updates**: The [Intro to Open Source course](https://opensauced.pizza/learn/intro-to-oss/) will be updated soon
-- 💬 **Questions**: Ask in [GitHub Discussions](../../discussions)
-- 🐛 **Issues**: Report problems in [GitHub Issues](../../issues)
+- 🎓 **Course updates**: The [Intro to Open Source course](https://learn.osscommunities.com/intro-to-oss/) will be updated soon
+- 💬 **Questions**: Ask in [GitHub Discussions](https://github.com/OpenSource-Communities/guestbook/discussions)
+- 🐛 **Issues**: Report problems in [GitHub Issues](https://github.com/OpenSource-Communities/guestbook/issues)
 
 ## Technical Details
 

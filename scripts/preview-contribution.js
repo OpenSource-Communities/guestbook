@@ -1,143 +1,98 @@
 #!/usr/bin/env node
 
 /**
- * Simple preview script for contributor JSON files
- * Shows how the contributor will appear without modifying any files
+ * Preview how a contributor JSON file will appear in the README.
+ * Read-only: it never modifies any files.
+ *
+ * Usage: node scripts/preview-contribution.js your-github-username
  */
 
 const fs = require('fs');
 const path = require('path');
+const { CONTRIBUTORS_DIR, readContributorFile } = require('./validate-contributor');
+
+const CONTRIBUTION_ICONS = {
+    a11y: '♿️', audio: '🔊', blog: '📝', bug: '🐛',
+    business: '💼', code: '💻', content: '🖋', data: '🔣',
+    design: '🎨', doc: '📖', eventOrganizing: '📋', example: '💡',
+    financial: '💵', fundingFinding: '🔍', ideas: '🤔', infra: '🚇',
+    maintenance: '🚧', mentoring: '🧑‍🏫', platform: '📦', plugin: '🔌',
+    projectManagement: '📆', promotion: '📣', question: '💬', research: '🔬',
+    review: '👀', security: '🛡️', talk: '📢', test: '⚠️',
+    tool: '🔧', translation: '🌍', tutorial: '✅', userTesting: '📓',
+    video: '📹'
+};
 
 function previewContributor(username) {
-    const contributorFile = path.join('contributors', `${username}.json`);
-    
+    const contributorFile = path.join(CONTRIBUTORS_DIR, `${username}.json`);
+
     if (!fs.existsSync(contributorFile)) {
         console.log(`❌ File not found: ${contributorFile}`);
-        console.log(`💡 Create ${contributorFile} first!`);
+        console.log(`💡 Create ${contributorFile} first! See docs/guides/contributor-guide.md`);
         return false;
     }
-    
-    let data;
-    try {
-        const content = fs.readFileSync(contributorFile, 'utf8');
-        data = JSON.parse(content);
-    } catch (e) {
-        if (e instanceof SyntaxError) {
-            console.log(`❌ Invalid JSON in ${contributorFile}: ${e.message}`);
-        } else {
-            console.log(`❌ Error reading ${contributorFile}: ${e.message}`);
-        }
+
+    const result = readContributorFile(contributorFile);
+    if (!result.valid) {
+        console.log(`❌ ${contributorFile} has errors:`);
+        result.errors.forEach(e => console.log(`   ❌ ${e}`));
         return false;
     }
-    
-    // Validate required fields
-    const required = ['name', 'github', 'contributions'];
-    const missing = required.filter(field => !data[field] || (Array.isArray(data[field]) && data[field].length === 0));
-    
-    if (missing.length > 0) {
-        console.log(`❌ Missing required fields: ${missing.join(', ')}`);
-        return false;
-    }
-    
-    // Check username match
-    if (data.github !== username) {
-        console.log(`❌ Username mismatch:`);
-        console.log(`   Filename: ${username}.json`);
-        console.log(`   JSON github field: ${data.github}`);
-        console.log(`   These must match!`);
-        return false;
-    }
-    
-    console.log('✅ Contributor file validation passed!');
-    console.log();
-    
-    // Show preview
-    const name = data.name;
-    const github = data.github;
-    const profile = data.profile || `https://github.com/${github}`;
-    const contributions = data.contributions;
-    
+    result.warnings.forEach(w => console.log(`⚠️  ${w}`));
+
+    const { name, github, contributions } = result.data;
+    const profile = result.data.profile;
+
+    console.log('✅ Contributor file validation passed!\n');
     console.log('🎨 Preview of your contributor profile:');
     console.log('='.repeat(50));
     console.log(`👤 Name: ${name}`);
     console.log(`🔗 Profile: ${profile}`);
-    console.log(`📷 Avatar: https://github.com/${github}.png`);
-    console.log(`🎯 Contributions: ${contributions.join(', ')}`);
-    console.log();
-    
-    // Show contribution icons
-    const contributionIcons = {
-        'a11y': '♿️', 'audio': '🔊', 'blog': '📝', 'bug': '🐛',
-        'business': '💼', 'code': '💻', 'content': '🖋', 'data': '🔣',
-        'design': '🎨', 'doc': '📖', 'eventOrganizing': '📋', 'example': '💡',
-        'financial': '💵', 'fundingFinding': '🔍', 'ideas': '🤔', 'infra': '🚇',
-        'maintenance': '🚧', 'mentoring': '🧑‍🏫', 'platform': '📦', 'plugin': '🔌',
-        'projectManagement': '📆', 'promotion': '📣', 'question': '💬', 'research': '🔬',
-        'review': '👀', 'security': '🛡️', 'talk': '📢', 'test': '⚠️',
-        'tool': '🔧', 'translation': '🌍', 'tutorial': '✅', 'userTesting': '📓',
-        'video': '📹'
-    };
-    
+    console.log(`📷 Avatar: https://avatars.githubusercontent.com/${github}`);
+    console.log(`🎯 Contributions: ${contributions.join(', ')}\n`);
+
     console.log('🏷️  Your contribution icons:');
-    contributions.forEach(contrib => {
-        const icon = contributionIcons[contrib] || '❓';
-        console.log(`   ${icon} ${contrib}`);
-    });
-    
-    console.log();
-    console.log('📱 How it will look in the README:');
+    contributions.forEach(c => console.log(`   ${CONTRIBUTION_ICONS[c]} ${c}`));
+
+    console.log('\n📱 How it will look in the README:');
     console.log('='.repeat(50));
-    
-    // Generate HTML preview (simplified)
     const iconsHtml = contributions
-        .map(contrib => `<a href="#${contrib}-${github}" title="${contrib.charAt(0).toUpperCase() + contrib.slice(1)}">${contributionIcons[contrib] || '❓'}</a>`)
+        .map(c => `<a href="#${c}-${github}" title="${c}">${CONTRIBUTION_ICONS[c]}</a>`)
         .join(' ');
-    
-    const htmlPreview = `
+    console.log(`
 <td align="center" valign="top" width="14.28%">
   <a href="${profile}">
-    <img src="https://github.com/${github}.png?s=100" width="100px;" alt="${name}"/>
+    <img src="https://avatars.githubusercontent.com/${github}?s=100" width="100px;" alt="${name}"/>
     <br />
     <sub><b>${name}</b></sub>
   </a>
   <br />
   ${iconsHtml}
-</td>`;
-    
-    console.log(htmlPreview);
-    console.log();
-    console.log('='.repeat(50));
-    console.log('✅ Your contribution looks great!');
-    console.log();
+</td>`);
+    console.log('\n' + '='.repeat(50));
+    console.log('✅ Your contribution looks great!\n');
     console.log('🚀 Next steps:');
     console.log(`  1. git add ${contributorFile}`);
-    console.log(`  2. git commit -m 'Add ${name} as a contributor'`);
-    console.log(`  3. git push origin your-branch-name`);
-    console.log(`  4. Create your pull request on GitHub!`);
-    console.log();
-    console.log('💡 After your PR is merged, this exact profile will appear in the README automatically!');
-    
+    console.log(`  2. git commit -m "feat: Add ${name} as a contributor"`);
+    console.log('  3. git push origin your-branch-name');
+    console.log('  4. Open a pull request on GitHub titled "feat: Add [Your Name] as a contributor"');
+    console.log('\n💡 After your PR is merged, a GitHub Action adds this profile to the README automatically.');
     return true;
 }
 
 function main() {
     const args = process.argv.slice(2);
-    
     if (args.length !== 1) {
-        console.log('Usage: node scripts/preview-contribution.js your-username');
-        console.log('Example: node scripts/preview-contribution.js johndoe');
+        console.log('Usage: npm run contributors:preview your-github-username');
+        console.log('Example: npm run contributors:preview johndoe');
         process.exit(1);
     }
-    
-    const username = args[0];
-    const success = previewContributor(username);
-    
-    if (!success) {
-        console.log();
-        console.log('🔧 Need help?');
+
+    if (!previewContributor(args[0])) {
+        console.log('\n🔧 Need help?');
         console.log('  - Check the template in docs/guides/contributor-guide.md');
-        console.log('  - Validate JSON syntax at https://jsonlint.com/');
-        console.log('  - Ask questions in GitHub Discussions');
+        console.log('  - Validate your JSON syntax at https://jsonlint.com/');
+        console.log('  - Ask in GitHub Discussions: https://github.com/OpenSource-Communities/guestbook/discussions');
         process.exit(1);
     }
 }

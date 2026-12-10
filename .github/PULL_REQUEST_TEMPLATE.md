@@ -17,9 +17,12 @@
 ### Checklist for Adding Yourself
 - [ ] I created a file named `contributors/[my-github-username].json`
 - [ ] I filled in all required fields: `name`, `github`, `contributions`, `profile`
-- [ ] I only added ONE file (my contributor JSON file)
-- [ ] My JSON file is valid (no syntax errors)
+- [ ] I only added ONE file (my contributor JSON file) and did not edit `README.md`
+- [ ] `npm run contributors:preview my-github-username` passes
+- [ ] My PR title is `feat: Add [My Name] as a contributor`
 - [ ] I'm taking the Intro to Open Source course
+
+Closes #<!-- your issue number -->
 
 ### About Me
 - **Name:**

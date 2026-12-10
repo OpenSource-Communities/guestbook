@@ -1,179 +1,130 @@
-# ✅ Migration Complete: Conflict-Free Contributors System
+# Conflict-Free Contributors System
 
-The migration to the new conflict-free contributor system has been implemented successfully! This document explains what changed and how to use the new system.
+This document explains how the contributor process works under the hood and what maintainers need to know.
 
 ## What Changed?
 
 ### Before (Old System)
-- Contributors edited the README.md directly
-- Used `npm run contributors:add` and `npm run contributors:generate`
+- Contributors edited `README.md` and `.all-contributorsrc` directly (via `npm run contributors:add`)
 - Multiple simultaneous PRs caused merge conflicts
 - Beginners struggled with conflict resolution
 
 ### After (New System)
-- Contributors create individual JSON files in `contributors/` directory
-- GitHub Actions automatically update the README
+- Each contributor adds one file: `contributors/<github-username>.json`
+- A GitHub Action syncs those files into `.all-contributorsrc` and regenerates the README
 - Zero merge conflicts, even with simultaneous contributions
-- Much more beginner-friendly
 
-## Implementation Status
+## How It Fits Together
 
-✅ **310 contributor files** successfully migrated  
-✅ **All validations pass** - proper JSON format  
-✅ **GitHub Actions** configured and ready  
-✅ **Documentation** updated and comprehensive  
-✅ **README complete** with all 310 contributors displaying correctly
-✅ **Local testing** capabilities implemented
-
-### 📁 Files Created
 ```
 contributors/
-├── example-contributor.json     # Template example
-├── *.json                      # 310 migrated contributor files
-└── .gitkeep                    # Ensures directory is tracked
-
-.github/workflows/
-├── update-contributors.yml      # Main automation workflow
-├── validate-contributors.yml    # Validation for PR/push
-├── validate-pr.yml             # PR validation and welcome
-└── welcome-new-contributor.yml  # Post-merge celebration
+├── <username>.json              # one file per contributor (source of truth)
+├── example-contributor.json     # template, ignored by the tooling
+└── README.md                    # pointer to the guides
 
 scripts/
-├── migrate-contributors.sh      # Migration script (completed)
-├── validate-contributor.py      # Validation utility
-├── test-locally.sh             # Local testing
-└── preview-contribution.py     # Local preview
+├── validate-contributor.js      # validates contributor files (npm run contributors:validate)
+├── preview-contribution.js      # read-only preview (npm run contributors:preview <user>)
+└── sync-contributors.js         # merges JSON files into .all-contributorsrc (npm run contributors:sync)
+
+.github/workflows/
+├── validate-contributor.yml     # on PRs: one file per PR, valid content, no README edits
+├── update-contributors.yml      # on push to main: sync + regenerate README + commit
+├── welcome-new-contributor.yml  # on merged PR: congratulations comment
+└── intro_course_contributor.yml # on opened PR: course welcome comment
 
 docs/guides/
-├── contributor-guide.md        # Instructions for contributors
-└── testing-your-contribution.md # How to test contributions
-
-docs/
-├── TESTING_GUIDE.md            # Comprehensive testing guide
-├── DEPLOYMENT_PLAN.md          # Implementation timeline
-└── ANNOUNCEMENT.md             # Communication template
+├── contributor-guide.md         # instructions for contributors
+└── testing-your-contribution.md # how to confirm it worked
 ```
 
-### 📝 Updated Documentation
-- **CONTRIBUTING.md**: New process instructions
-- **README.md**: Updated getting started section  
-- **PR Template**: Simplified for contributor additions
-- **Package.json**: Added new npm scripts for local testing
+### Workflow, step by step
 
-## For Contributors
+1. A contributor opens a PR adding `contributors/<username>.json`.
+2. **Validate Contributor** runs. For non-maintainers it fails the PR if it adds more than one contributor file or touches anything else (especially `README.md`), and it runs `scripts/validate-contributor.js` on the changed files.
+3. A maintainer approves and squash-merges.
+4. **Update Contributors** runs on `main`:
+   - `node scripts/sync-contributors.js` adds any JSON contributor missing from `.all-contributorsrc` and updates entries whose JSON changed. **It never removes anyone**, and it preserves the existing order.
+   - `npx all-contributors generate` rewrites the contributors table in `README.md`.
+   - The two files are committed and pushed with `[skip ci]`.
+   - A `concurrency` group serialises runs, and the push is retried after a rebase, so merging several PRs in quick succession is safe.
+5. **Welcome New Contributors** comments on the merged PR.
 
-### If You're New
-Simply follow the new instructions in [docs/guides/contributor-guide.md](guides/contributor-guide.md). It's much easier than the old process!
+### JSON file format
 
-### If You Have an Open PR (Old System)
-You have two options:
-
-1. **Keep your existing PR**: It will still work, but might have merge conflicts
-2. **Switch to new system**: 
-   - Close your old PR
-   - Create a new PR with just your JSON file
-   - Much less likely to have conflicts
-
-### Converting Your Old PR to New System
-1. Look at the files you changed in your old PR
-2. Extract your contributor information
-3. Create a new JSON file with that information:
 ```json
 {
-  "name": "Your Name From Old PR",
-  "github": "your-github-username", 
-  "profile": "your-profile-url",
-  "contributions": ["your", "contribution", "types"]
+  "name": "Required: display name",
+  "github": "Required: GitHub username, must match the filename exactly",
+  "profile": "Required: full https:// URL (personal site or https://github.com/<username>)",
+  "contributions": ["Required: one or more all-contributors types"]
 }
 ```
-4. Submit new PR with just this file
 
-## Technical Details
+Validation rules (see `scripts/validate-contributor.js`):
+- valid JSON object with all four fields
+- `github` is a well-formed GitHub username and equals the filename
+- `profile` starts with `http://` or `https://`
+- `contributions` is a non-empty array of known types (`all-contributors generate` crashes on unknown types)
+- no two files refer to the same user with different capitalisation
 
-### Local Testing Capabilities
+## Maintainer Setup
 
-Contributors can now test their contributions locally before submitting:
+### Branch ruleset bypass (required once)
+
+The `main` branch ruleset requires pull requests with an approval and has no bypass actors, so the default `GITHUB_TOKEN` cannot push the README update. Until this is configured the **Update Contributors** workflow will fail at the push step with a clear error.
+
+1. Create a token that is allowed to bypass the ruleset. Either:
+   - add a **GitHub App** as a bypass actor on the ruleset and use its installation token, or
+   - add the **Repository admin** role as a bypass actor and create a fine-grained personal access token (repo: `guestbook`, permission: *Contents: read and write*) from an admin account.
+2. Save it as a repository secret named **`CONTRIBUTORS_TOKEN`**.
+3. Re-run the failed workflow (or trigger it manually from the Actions tab via *Run workflow*).
+
+### Keeping the JSON files complete
+
+If someone is ever added to `.all-contributorsrc` without a JSON file (for example by merging an old-style PR), run:
 
 ```bash
-# Quick preview - shows exactly how profile will appear
-npm run contributors:preview your-username
-
-# Full validation - checks for errors
+npm run contributors:backfill   # writes contributors/<login>.json for each missing entry
 npm run contributors:validate
-
-# Complete test - generates temporary preview
-npm run contributors:test your-username
 ```
 
-### JSON File Format
-```json
-{
-  "name": "Required: Your display name",
-  "github": "Required: Your GitHub username", 
-  "profile": "Optional: Your website/profile URL",
-  "contributions": ["Required: Array of contribution types"]
-}
+`npm run contributors:sync -- --check` exits non-zero if any entry in `.all-contributorsrc` has no JSON file.
+
+### Regenerating the README locally
+
+```bash
+npm run contributors:generate   # sync + all-contributors generate
 ```
 
-### GitHub Actions Workflow
-1. Detect changes to `contributors/*.json` files
-2. Validate JSON format and required fields
-3. Reset the all-contributors configuration
-4. Process each JSON file and add to all-contributors
-5. Generate the updated README
-6. Commit and push changes
+## For Contributors With an Open Old-Style PR
 
-### Validation
-- JSON syntax validation
-- Required field checking
-- Contribution type validation
-- Duplicate detection
-- GitHub username format validation
+1. Look at the files you changed in your old PR and extract your details
+2. Create `contributors/<your-username>.json` with that information (see [the contributor guide](guides/contributor-guide.md))
+3. Open a new PR with just that file and close the old one
 
 ## Rollback Plan
 
-If you need to rollback to the old system:
-
-1. Restore the old PR template and contributing guidelines
-2. Disable the new GitHub Actions workflows
-3. Contributors can go back to the old `npm run contributors:add` process
-4. Keep the JSON files as backup/reference
-
-## Benefits of New System
-
-✅ **Zero merge conflicts** - Each contributor only touches their own file
-✅ **Beginner friendly** - Simple JSON file creation vs complex git operations  
-✅ **Automatic processing** - No manual intervention needed from maintainers
-✅ **Scalable** - Supports unlimited simultaneous contributors
-✅ **Better validation** - Automated checks for proper format
-✅ **Maintainable** - Easier to manage individual contributor data
+1. Disable the three contributor workflows in the Actions tab
+2. Restore the old PR template and contributing guidelines
+3. Contributors go back to `npx all-contributors add`
+4. Keep the JSON files; they don't interfere with the old process
 
 ## Troubleshooting
 
-### GitHub Action Fails
-- Check the workflow logs for specific errors
-- Validate JSON files using `python3 scripts/validate-contributor.py`
-- Ensure all required fields are present
+### "Update Contributors" fails at "Commit and push"
+The branch ruleset is blocking the push. Follow **Maintainer Setup** above.
 
-### README Not Updating
-- Verify the action has write permissions
-- Check that the file paths in the workflow are correct
-- Make sure the all-contributors config is properly reset
+### "Validate Contributor" fails
+Open the job summary: it prints the validator output with the exact error for each file.
 
-### Contributors Confused
-- Pin an issue explaining the new process
-- Update course materials and documentation
-- Direct them to [docs/guides/contributor-guide.md](guides/contributor-guide.md)
+### README not updating
+- Check the Actions tab for the latest **Update Contributors** run
+- Run `npm run contributors:generate` locally and open a PR with the result if you need to unblock someone quickly
 
 ## Support Resources
 
 - **For Contributors**: [docs/guides/contributor-guide.md](guides/contributor-guide.md)
-- **For Testing**: [docs/guides/testing-your-contribution.md](guides/testing-your-contribution.md)  
+- **For Verifying**: [docs/guides/testing-your-contribution.md](guides/testing-your-contribution.md)
 - **For Maintainers**: [docs/TESTING_GUIDE.md](TESTING_GUIDE.md)
-- **Technical Details**: [docs/DEPLOYMENT_PLAN.md](DEPLOYMENT_PLAN.md)
-- **Communication**: [docs/ANNOUNCEMENT.md](ANNOUNCEMENT.md)
-
----
-
-**🎉 Migration complete!** This system eliminates merge conflicts while making contributions much more beginner-friendly.
-
+- **Troubleshooting**: [docs/TROUBLESHOOTING.md](TROUBLESHOOTING.md)

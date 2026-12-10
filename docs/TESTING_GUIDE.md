@@ -4,7 +4,7 @@ This guide helps you test and verify that the new conflict-free contributor syst
 
 ## For New Contributors: How to Test Your Contribution
 
-### 0. Test Locally First (Recommended!)
+### 1. Test Locally First (Recommended!)
 
 Before submitting your PR, you can test your contributor file locally:
 
@@ -28,7 +28,7 @@ This will show you:
 - 📱 Exact HTML that will appear in README
 - 🏷️ Your contribution icons
 
-### 1. After Creating Your PR
+### 2. After Creating Your PR
 
 When you submit your PR with your `contributors/username.json` file, you can test several things:
 
@@ -46,7 +46,7 @@ Once a maintainer merges your PR, watch for these automatic actions:
 2. **Within 5 minutes**: The README should update with your profile
 3. **Automated welcome comment** on your merged PR
 
-### 2. How to Verify You're in the README
+### 3. How to Verify You're in the README
 
 #### Option A: Check the Live README
 1. Go to the [main repository page](../../)
@@ -55,7 +55,7 @@ Once a maintainer merges your PR, watch for these automatic actions:
 4. Your profile should appear in the contributor table
 
 #### Option B: Check the Badge Count
-1. Look at the contributors badge: ![Contributors](https://img.shields.io/badge/all_contributors-310-orange.svg)
+1. Look at the contributors badge: the orange "all contributors" badge near the top of the README
 2. The number should have increased by 1 after your contribution
 3. Click the badge to jump to the contributors section
 
@@ -64,14 +64,14 @@ Once a maintainer merges your PR, watch for these automatic actions:
 2. Search for your GitHub username
 3. You should find your profile in the contributors table
 
-### 3. What Your Profile Should Look Like
+### 4. What Your Profile Should Look Like
 
 Your contributor entry will appear like this:
 
 ```html
 <td align="center" valign="top" width="14.28%">
   <a href="https://your-profile-url">
-    <img src="https://github.com/yourusername.png?s=100" width="100px;" alt="Your Name"/>
+    <img src="https://avatars.githubusercontent.com/yourusername?s=100" width="100px;" alt="Your Name"/>
     <br />
     <sub><b>Your Name</b></sub>
   </a>
@@ -99,19 +99,19 @@ cat > contributors/test-user-$(date +%s).json << 'EOF'
 }
 EOF
 
-# 2. Commit and push
+# 2. Commit on a branch and open a PR (main is protected, so it can't be pushed to directly)
+git checkout -b test-contributor
 git add contributors/test-user-*.json
 git commit -m "test: add test contributor to verify automation"
-git push origin main
+git push origin test-contributor
 
-# 3. Watch the GitHub Actions tab for the workflow to run
+# 3. Check that the "Validate Contributor" check passes on the PR, then merge it
 
-# 4. Check that README was updated automatically
+# 4. Watch the Actions tab for "Update Contributors" and check the README was updated
 
-# 5. Clean up the test file
+# 5. Clean up: remove the test file in another PR
 git rm contributors/test-user-*.json
 git commit -m "test: remove test contributor"
-git push origin main
 ```
 
 ### 2. Monitor the GitHub Actions
@@ -124,17 +124,15 @@ git push origin main
 ### 3. Test Validation
 
 ```bash
-# Test with invalid JSON
+# Test with invalid JSON on a branch
+git checkout -b invalid-test
 echo '{ invalid json }' > contributors/invalid-test.json
 git add contributors/invalid-test.json
 git commit -m "test: invalid contributor file"
-git push
+git push origin invalid-test
 
-# This should fail validation - check the Actions tab
-# Then clean up:
-git rm contributors/invalid-test.json
-git commit -m "test: remove invalid file"
-git push
+# Open a PR: the "Validate Contributor" check should fail and explain why.
+# Close the PR without merging and delete the branch.
 ```
 
 ## Troubleshooting Common Issues
@@ -145,12 +143,12 @@ git push
 1. **GitHub Action still running** - check the Actions tab, wait 5-10 minutes
 2. **Validation failed** - check your JSON file format
 3. **Wrong filename** - must be `your-exact-github-username.json`
-4. **Missing required fields** - ensure you have `name`, `github`, and `contributions`
+4. **Missing required fields** - ensure you have `name`, `github`, `profile`, and `contributions`
 
 **How to fix:**
 ```bash
 # Validate your JSON file
-python3 scripts/validate-contributor.py
+npm run contributors:preview your-github-username
 
 # Check if your username matches the filename
 # File: contributors/johndoe.json
@@ -162,7 +160,7 @@ python3 scripts/validate-contributor.py
 **Check these:**
 1. **Actions tab** for error details
 2. **JSON syntax** - use a JSON validator online
-3. **Required fields** - name, github, contributions must be present
+3. **Required fields** - name, github, profile, contributions must be present
 4. **Username format** - only letters, numbers, and hyphens
 
 ### ❌ "Badge count didn't increase"
@@ -208,6 +206,7 @@ for i in {1..5}; do
 {
   "name": "Stress Test User $i",
   "github": "stress-test-$i",
+  "profile": "https://github.com/stress-test-$i",
   "contributions": ["code"]
 }
 EOF
@@ -252,4 +251,4 @@ The system is working correctly when:
 
 ---
 
-**Ready to test?** Follow the [docs/guides/contributor-guide.md](docs/guides/contributor-guide.md) instructions to add yourself and see the magic happen! ✨
+**Ready to test?** Follow the [contributor guide](guides/contributor-guide.md) instructions to add yourself and see the magic happen! ✨

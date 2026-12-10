@@ -7,6 +7,7 @@ This directory contains all documentation for the guestbook project.
 ### Getting Started
 - **[Contributor Guide](guides/contributor-guide.md)** - Complete instructions for adding yourself to the guestbook
 - **[Testing Your Contribution](guides/testing-your-contribution.md)** - How to verify your contribution worked
+- **[Troubleshooting](TROUBLESHOOTING.md)** - Common problems and fixes
 
 ### Quick Reference
 - **[Main Contributing Guidelines](../CONTRIBUTING.md)** - Overall contribution rules and process
@@ -29,8 +30,8 @@ This directory contains all documentation for the guestbook project.
 | Add myself to the guestbook | [Contributor Guide](guides/contributor-guide.md) |
 | Test my contribution locally | [Testing Your Contribution](guides/testing-your-contribution.md) |
 | Understand the new system | [Migration Guide](MIGRATION_GUIDE.md) |
-| Report a problem | [GitHub Issues](../../issues) |
-| Ask a question | [GitHub Discussions](../../discussions) |
+| Report a problem | [GitHub Issues](https://github.com/OpenSource-Communities/guestbook/issues) |
+| Ask a question | [GitHub Discussions](https://github.com/OpenSource-Communities/guestbook/discussions) |
 
 ## 📁 Directory Structure
 
@@ -41,9 +42,11 @@ docs/
 ├── TESTING_GUIDE.md            # Testing procedures
 ├── DEPLOYMENT_PLAN.md          # Implementation details
 ├── ANNOUNCEMENT.md             # Community communication template
+├── TROUBLESHOOTING.md          # Common problems and fixes
 └── guides/
     ├── contributor-guide.md        # How to add yourself (for contributors)
-    └── testing-your-contribution.md  # How to verify it worked
+    ├── testing-your-contribution.md  # How to verify it worked
+    └── migration-to-js.md          # Why the scripts are JavaScript-only
 ```
 
 ---
