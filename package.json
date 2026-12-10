@@ -4,14 +4,20 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "contributors:generate": "all-contributors generate",
-    "contributors:add": "all-contributors add"
+    "test": "npm run contributors:validate",
+    "contributors:validate": "node scripts/validate-contributor.js",
+    "contributors:preview": "node scripts/preview-contribution.js",
+    "contributors:sync": "node scripts/sync-contributors.js",
+    "contributors:backfill": "node scripts/sync-contributors.js --backfill",
+    "contributors:generate": "node scripts/sync-contributors.js && all-contributors generate"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "all-contributors-cli": "^6.25.0"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

@@ -1,0 +1,86 @@
+name: Update Contributors
+
+# Runs after a contributor PR is merged. It syncs contributors/*.json into
+# .all-contributorsrc, regenerates the README table, and commits the result.
+#
+# The push to main needs to bypass the branch ruleset (which requires PRs).
+# Store a token that is allowed to bypass it in the CONTRIBUTORS_TOKEN secret;
+# see docs/MIGRATION_GUIDE.md ("Maintainer setup").
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'contributors/*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Several contributor PRs merged back-to-back must not race each other to push.
+concurrency:
+  group: update-contributors
+  cancel-in-progress: false
+
+jobs:
+  update-contributors:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.CONTRIBUTORS_TOKEN || github.token }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync contributor files into .all-contributorsrc
+        run: node scripts/sync-contributors.js
+
+      - name: Regenerate contributors table in README
+        run: npx all-contributors generate
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- .all-contributorsrc README.md; then
+            echo "README and .all-contributorsrc are already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .all-contributorsrc README.md
+          git commit -m "chore: update contributors list [skip ci]" -m "Auto-generated from contributors/*.json"
+
+          # Another run may have pushed in the meantime; rebase and retry.
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "Pushed contributors update (attempt $attempt)."
+              exit 0
+            fi
+            echo "Push failed (attempt $attempt), rebasing onto latest main..."
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+          done
+
+          echo "::error::Could not push to main. If the error above mentions rules or protected branches,"
+          echo "::error::the branch ruleset is blocking this workflow. Add a CONTRIBUTORS_TOKEN secret from an"
+          echo "::error::account/app that can bypass the ruleset (see docs/MIGRATION_GUIDE.md, Maintainer setup)."
+          exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Contributors update"
+            echo
+            echo "- Contributors in \`.all-contributorsrc\`: $(node -e 'console.log(JSON.parse(require("fs").readFileSync(".all-contributorsrc","utf8")).contributors.length)')"
+            echo "- Contributor JSON files: $(ls contributors/*.json | grep -vc example-contributor.json)"
+          } >> "$GITHUB_STEP_SUMMARY"

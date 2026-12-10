@@ -24,9 +24,9 @@ body:
   - type: checkboxes
     id: contribution
     attributes:
-      label: Getting Started Instructions
-      description: Please read [Getting Started](https://intro.opensauced.pizza/#/intro-to-oss/how-to-contribute-to-open-source?id=getting-started) to add yourself as a contributor.
+      label: Contributor Guide
+      description: Please read the [Contributor Guide](https://github.com/OpenSource-Communities/guestbook/blob/main/docs/guides/contributor-guide.md) to add yourself as a contributor.
       options:
-        - label: I agree to follow this project's Getting Started instructions
+        - label: I have read the Contributor Guide and will follow it
           required: true
 

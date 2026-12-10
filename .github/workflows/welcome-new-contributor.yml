@@ -1,0 +1,49 @@
+name: Welcome New Contributors
+
+# Posts a congratulations comment once a contributor PR is merged.
+# pull_request_target is used so the token can comment on PRs from forks;
+# this workflow never checks out or runs code from the PR.
+
+on:
+  pull_request_target:
+    types: [closed]
+    paths:
+      - 'contributors/*.json'
+
+permissions:
+  pull-requests: write
+
+jobs:
+  welcome:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Welcome new contributor
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const author = context.payload.pull_request.user.login;
+            const body = [
+              `🎉 **Congratulations @${author}!**`,
+              '',
+              "Your contribution has been merged and you're now part of the guestbook!",
+              '',
+              '**What just happened:**',
+              '- ✅ Your contributor JSON file was merged',
+              '- 🤖 The "Update Contributors" GitHub Action is adding you to the README (give it a few minutes)',
+              "- 🏅 You're officially an open source contributor!",
+              '',
+              '**Next steps from the Intro to Open Source course:**',
+              '- 🍕 Check out the [pizza-verse](https://github.com/OpenSource-Communities/pizza-verse) repository for more contributions',
+              '- 💬 Say hi in [GitHub Discussions](https://github.com/OpenSource-Communities/guestbook/discussions)',
+              '- 📣 Share your first open source contribution with your friends',
+              '',
+              'Welcome to the open source community! 🚀'
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });

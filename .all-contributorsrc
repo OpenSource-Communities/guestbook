@@ -1,6 +1,6 @@
 {
   "projectName": "guestbook",
-  "projectOwner": "OpenSource-Community",
+  "projectOwner": "OpenSource-Communities",
   "repoType": "github",
   "repoHost": "https://github.com",
   "files": [
@@ -15,7 +15,13 @@
       "name": "Tejas Kumar",
       "avatar_url": "https://github.com/tejasq.png",
       "profile": "https://tej.as/",
-      "contributions": []
+      "contributions": [
+        "code",
+        "doc",
+        "mentoring",
+        "tutorial",
+        "video"
+      ]
     },
     {
       "login": "pszymaniec",
@@ -1690,19 +1696,6 @@
         "bug",
         "code",
         "infra",
-        "research",
-        "tool"
-      ]
-    },
-    {
-      "login": "Added ManeDev",
-      "name": "Youssouph Mané",
-      "avatar_url": "https://avatars.githubusercontent.com/u/111083448?v=4",
-      "profile": "https://github.com/youssoph-mane",
-      "contributions": [
-        "bug",
-        "code",
-        "doc",
         "research",
         "tool"
       ]
@@ -5419,6 +5412,19 @@
       "profile": "https://github.com/CANDRA2006",
       "contributions": [
         "code"
+      ]
+    },
+    {
+      "login": "youssoph-mane",
+      "name": "Youssouph Mané",
+      "avatar_url": "https://avatars.githubusercontent.com/youssoph-mane",
+      "profile": "https://github.com/youssoph-mane",
+      "contributions": [
+        "bug",
+        "code",
+        "doc",
+        "research",
+        "tool"
       ]
     }
   ],
