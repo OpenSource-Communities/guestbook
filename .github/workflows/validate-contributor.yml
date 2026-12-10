@@ -60,11 +60,21 @@ jobs:
           CONTRIBUTOR_COUNT: ${{ steps.changed.outputs.contributor_count }}
           OTHER_COUNT: ${{ steps.changed.outputs.other_count }}
           AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
         run: |
+          # Maintainers are exempt from the one-file rule. author_association only
+          # reports MEMBER when the org membership is public, so PRs from branches
+          # in this repo (not forks) also count as maintainer PRs: only people with
+          # write access can push those.
           case "$AUTHOR_ASSOCIATION" in
             OWNER|MEMBER|COLLABORATOR) maintainer=true ;;
             *) maintainer=false ;;
           esac
+          if [ "$HEAD_REPO" = "$BASE_REPO" ]; then
+            maintainer=true
+          fi
+          echo "author_association=$AUTHOR_ASSOCIATION head_repo=$HEAD_REPO maintainer=$maintainer"
 
           fail=false
           if [ "$CONTRIBUTOR_COUNT" -gt 1 ] && [ "$maintainer" = false ]; then

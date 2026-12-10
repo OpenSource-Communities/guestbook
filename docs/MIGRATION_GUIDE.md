@@ -41,7 +41,7 @@ docs/guides/
 ### Workflow, step by step
 
 1. A contributor opens a PR adding `contributors/<username>.json`.
-2. **Validate Contributor** runs. For non-maintainers it fails the PR if it adds more than one contributor file or touches anything else (especially `README.md`), and it runs `scripts/validate-contributor.js` on the changed files.
+2. **Validate Contributor** runs. For non-maintainers (PRs from forks by people who are not org members or collaborators) it fails the PR if it adds more than one contributor file or touches anything else (especially `README.md`), and it runs `scripts/validate-contributor.js` on the changed files.
 3. A maintainer approves and squash-merges.
 4. **Update Contributors** runs on `main`:
    - `node scripts/sync-contributors.js` adds any JSON contributor missing from `.all-contributorsrc` and updates entries whose JSON changed. **It never removes anyone**, and it preserves the existing order.
