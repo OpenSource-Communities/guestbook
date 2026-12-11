@@ -25,7 +25,7 @@ All contributors are required to abide by our [Code of Conduct](https://github.c
 ## All Contributors
 
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-386-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-387-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 ## ✨ Contributors
@@ -534,6 +534,7 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/CANDRA2006"><img src="https://avatars.githubusercontent.com/u/185038257?v=4?s=100" width="100px;" alt="Candra"/><br /><sub><b>Candra</b></sub></a><br /><a href="https://github.com/OpenSource-Community/guestbook/commits?author=CANDRA2006" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/ellisf09"><img src="https://avatars.githubusercontent.com/u/46069468?v=4?s=100" width="100px;" alt="Ellis"/><br /><sub><b>Ellis</b></sub></a><br /><a href="https://github.com/OpenSource-Community/guestbook/commits?author=ellisf09" title="Code">💻</a></td>
     </tr>
   </tbody>
   <tfoot>
