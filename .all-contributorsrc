@@ -5429,6 +5429,16 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "fernandobelterdeoliveira",
+      "name": "Fernando Belter Oliveira",
+      "avatar_url": "https://avatars.githubusercontent.com/u/284090569?v=4",
+      "profile": "https://github.com/fernandobelterdeoliveira",
+      "contributions": [
+        "question",
+        "bug"
+      ]
     }
   ],
   "contributorsPerLine": 7,
